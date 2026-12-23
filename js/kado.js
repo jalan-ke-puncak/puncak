@@ -9,4 +9,4 @@ async function buka(b,sandi){if(!cek(b))throw Error('bukan-kado');const k=await 
 // simpanan di HP: file tetap teracak, kuncinya tidak bisa disalin keluar
 const db=()=>new Promise((o,e)=>{const r=indexedDB.open('jalan',1);r.onupgradeneeded=()=>r.result.createObjectStore('kado');r.onsuccess=()=>o(r.result);r.onerror=()=>e(r.error)})
 const tx=async(m,f)=>{const d=await db();return new Promise((o,e)=>{const t=d.transaction('kado',m),q=f(t.objectStore('kado'));t.oncomplete=()=>{o(q.result);d.close()};t.onerror=t.onabort=()=>{e(t.error);d.close()}})}
-return{bungkus,buka,cek,simpan:(b,k)=>tx('readwrite',s=>s.put({b,k},'isi')),async ambil(){const r=await tx('readonly',s=>s.get('isi'));return r?urai(r.b,r.k):null}}})()
+return{bungkus,buka,cek,simpan:(b,k)=>tx('readwrite',s=>s.put({b,k},'isi')),async ambil(){const r=await tx('readonly',s=>s.get('isi'));return r?{isi:await urai(r.b,r.k),b:r.b}:null}}})()
